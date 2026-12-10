@@ -1,5 +1,5 @@
 // INSP AUTO — reference-led automotive editorial minimalism; Inspection Amber, Carbon/Midnight Navy, evidence-first copy, quiet motion.
-import { lazy, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, useEffect, useState, type ReactNode } from "react";
 import { Menu, X } from "lucide-react";
 import { Toaster } from "@/components/ui/sonner";
 const Home = lazy(() => import("./pages/Home"));
