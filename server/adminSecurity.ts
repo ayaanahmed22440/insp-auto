@@ -119,43 +119,6 @@ export function readCookie(header: string | undefined, name: string) {
   return value ? decodeURIComponent(value.slice(name.length + 1)) : undefined;
 }
 
-export function verifyWhopSignature(
-  rawBody: string,
-  webhookId: string,
-  timestamp: string,
-  signatureHeader: string,
-  secret: string
-) {
-  const timestampNumber = Number(timestamp);
-  if (
-    !secret ||
-    !webhookId ||
-    !timestamp ||
-    !Number.isFinite(timestampNumber) ||
-    Math.abs(Date.now() / 1000 - timestampNumber) > 300
-  )
-    return false;
-  const expected = createHmac("sha256", Buffer.from(secret, "utf8"))
-    .update(`${webhookId}.${timestamp}.${rawBody}`)
-    .digest("base64");
-  return signatureHeader
-    .split(" ")
-    .map(value => value.split(",")[1])
-    .filter(Boolean)
-    .some(value => {
-      try {
-        const actual = Buffer.from(value);
-        const expectedBuffer = Buffer.from(expected);
-        return (
-          actual.length === expectedBuffer.length &&
-          timingSafeEqual(actual, expectedBuffer)
-        );
-      } catch {
-        return false;
-      }
-    });
-}
-
 export function sameOriginMatches(origin: string, expectedOrigin: string) {
   return Boolean(origin) && origin === expectedOrigin;
 }
