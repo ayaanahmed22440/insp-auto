@@ -80,16 +80,6 @@ export const orderVehicles = mysqlTable("order_vehicles", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
-export const webhookEvents = mysqlTable("webhook_events", {
-  id: int("id").autoincrement().primaryKey(),
-  eventId: varchar("eventId", { length: 180 }).notNull().unique(),
-  eventType: varchar("eventType", { length: 120 }).notNull(),
-  companyId: varchar("companyId", { length: 180 }),
-  signatureValid: int("signatureValid").default(0).notNull(),
-  processedAt: timestamp("processedAt"),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-});
-
 export const auditLogs = mysqlTable("audit_logs", {
   id: int("id").autoincrement().primaryKey(),
   actorEmail: varchar("actorEmail", { length: 320 }),
