@@ -18,7 +18,7 @@ export default function Terms() {
           <section><h2>Report information</h2><p>Reports may contain vehicle specifications, title information, recalls, accident information, ownership indicators, finance or lien information, and other records available from the relevant data providers.</p></section>
           <section><h2>Accuracy and third-party data</h2><p>Information may come from third-party sources. We cannot guarantee that every available record is complete, current, or error-free. A report is not a substitute for an independent vehicle inspection or professional advice.</p></section>
           <section><h2>Customer responsibilities</h2><p>Customers are responsible for entering the correct VIN or vehicle details and checking that the returned report relates to the vehicle they are considering.</p></section>
-          <section><h2>Payment and delivery</h2><p>Payment is completed through the checkout provider displayed on the website. Report processing and delivery follow the fulfilment process applicable to the selected product.</p></section>
+          <section><h2>Payment and delivery</h2><p>Contact INSP AUTO to confirm report availability, pricing, the agreed order details, and the expected delivery process before proceeding.</p></section>
           <section><h2>Liability and governing law</h2><p>To the extent permitted by law, INSP AUTO is not responsible for decisions made solely on the basis of a vehicle history report. These terms are intended for a UK service and are subject to applicable law in England and Wales.</p></section>
         </div>
         <button className="button" onClick={() => goTo("/contact")}>Questions about this page <span>↗</span></button>
