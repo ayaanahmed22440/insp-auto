@@ -11,7 +11,6 @@ import {
   otpChallenges,
   User,
   users,
-  webhookEvents,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -412,61 +411,6 @@ export async function createOrderVehicles(input: {
   );
 }
 
-export async function syncOrderFromWebhook(input: {
-  orderId?: number;
-  customerName?: string;
-  deliveryEmail?: string;
-  selectedPlan?: string;
-  amountPence?: number;
-  vin?: string;
-  paymentReference?: string;
-  paymentStatus: "paid" | "failed";
-}) {
-  const db = await getDb();
-  if (!db) return undefined;
-  const now = new Date();
-  if (Number.isInteger(input.orderId) && (input.orderId ?? 0) > 0) {
-    const updateSet = {
-      paymentStatus: input.paymentStatus,
-      paymentReference: input.paymentReference,
-      paidAt: input.paymentStatus === "paid" ? now : undefined,
-    } as const;
-    await db.update(orders).set(updateSet).where(eq(orders.id, input.orderId!));
-    const rows = await db
-      .select()
-      .from(orders)
-      .where(eq(orders.id, input.orderId!))
-      .limit(1);
-    return rows[0];
-  }
-  if (
-    !input.customerName ||
-    !input.deliveryEmail ||
-    !input.selectedPlan ||
-    !Number.isInteger(input.amountPence) ||
-    (input.amountPence ?? -1) < 0
-  )
-    return undefined;
-  const amountPence = input.amountPence as number;
-  await db.insert(orders).values({
-    customerName: input.customerName,
-    deliveryEmail: input.deliveryEmail,
-    selectedPlan: input.selectedPlan,
-    amountPence,
-    vin: input.vin,
-    paymentReference: input.paymentReference,
-    paymentStatus: input.paymentStatus,
-    paidAt: input.paymentStatus === "paid" ? now : undefined,
-  });
-  const rows = await db
-    .select()
-    .from(orders)
-    .where(eq(orders.deliveryEmail, input.deliveryEmail))
-    .orderBy(desc(orders.createdAt))
-    .limit(1);
-  return rows[0];
-}
-
 export async function listAuditLogs() {
   const db = await getDb();
   if (!db) return [];
@@ -475,32 +419,6 @@ export async function listAuditLogs() {
     .from(auditLogs)
     .orderBy(desc(auditLogs.createdAt))
     .limit(200);
-}
-
-export async function getOrderStatusByOwner(
-  email: string,
-  paymentReference: string
-) {
-  const db = await getDb();
-  if (!db) return undefined;
-  const rows = await db
-    .select({
-      id: orders.id,
-      selectedPlan: orders.selectedPlan,
-      paymentStatus: orders.paymentStatus,
-      fulfillmentStatus: orders.fulfillmentStatus,
-      paidAt: orders.paidAt,
-      createdAt: orders.createdAt,
-    })
-    .from(orders)
-    .where(
-      and(
-        eq(orders.deliveryEmail, email),
-        eq(orders.paymentReference, paymentReference)
-      )
-    )
-    .limit(1);
-  return rows[0];
 }
 
 export async function listOrders() {
@@ -524,25 +442,3 @@ export async function updateOrderFulfillment(
   return rows[0];
 }
 
-export async function hasWebhookEvent(eventId: string) {
-  const db = await getDb();
-  if (!db) return false;
-  const rows = await db
-    .select({ id: webhookEvents.id })
-    .from(webhookEvents)
-    .where(eq(webhookEvents.eventId, eventId))
-    .limit(1);
-  return rows.length > 0;
-}
-
-export async function recordWebhookEvent(input: {
-  eventId: string;
-  eventType: string;
-  companyId?: string;
-  signatureValid: number;
-  processedAt?: Date;
-}) {
-  const db = await getDb();
-  if (!db) return;
-  await db.insert(webhookEvents).values(input);
-}
